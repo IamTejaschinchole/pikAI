@@ -32,3 +32,10 @@ class ComplianceRule(ABC):
         Returns an empty list if compliant or no findings were produced.
         """
         pass
+from backend.schemas.evidence import Evidence
+
+def collect_evidence_ids(evidence: list[Evidence] | None, *facts: str) -> list[str]:
+    """Return evidence IDs that match the requested facts."""
+    if not evidence:
+        return []
+    return [item.id for item in evidence if item.fact in facts]
