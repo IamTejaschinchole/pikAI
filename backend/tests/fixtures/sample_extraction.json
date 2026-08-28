@@ -1,0 +1,42 @@
+{
+  "product_name": "Digestive Biscuits",
+  "product_identity": "Wheat-based baked snack",
+  "manufacturer": {
+    "name": "Sample Foods Pvt. Ltd.",
+    "address": "Plot 12, Industrial Area, Pune - 411001, Maharashtra",
+    "phone": "1800-222-3344",
+    "email": null,
+    "website": "www.samplefoods.com"
+  },
+  "packer": null,
+  "importer": null,
+  "consumer_care": {
+    "name": null,
+    "address": null,
+    "phone": "1800-222-3344",
+    "email": "care@samplefoods.com",
+    "website": null
+  },
+  "net_quantity": "200 g",
+  "mrp": "Rs. 45.00 (Incl. of all taxes)",
+  "unit_sale_price": "Rs. 0.23 per g",
+  "dates": [
+    {"label": "MFG", "value": "06/2025"},
+    {"label": "Best Before", "value": "12 months from manufacture"}
+  ],
+  "country_of_origin": null,
+  "ingredients": [
+    "Wheat flour (Maida)",
+    "Sugar",
+    "Edible vegetable oil (Palm)",
+    "Invert syrup",
+    "Salt",
+    "Raising agents (503(ii), 500(ii))"
+  ],
+  "other_observations": [
+    "Green dot symbol visible",
+    "FSSAI Lic. No. 10012345000123",
+    "Barcode present"
+  ],
+  "scanned_images": []
+}
