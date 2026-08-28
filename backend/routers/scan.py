@@ -3,7 +3,7 @@ FastAPI router for the /api/scan endpoint.
 Handles file uploads, input validation, calls the Gemini adapter,
 and evaluates label compliance.
 """
-
+from backend.services.evidence import generate_evidence
 from fastapi import APIRouter, File, UploadFile, Form, status
 from fastapi.responses import JSONResponse
 
@@ -176,6 +176,9 @@ async def scan_product_label(
 
     # 5. Evaluate compliance rules
     compliance_result = evaluate_compliance(extraction=extraction, context=context)
+
+    # Attach generated evidence to the result
+    compliance_result.evidence = generate_evidence(extraction)
 
     # 6. Return response contract
     return ScanResponse(extraction=extraction, result=compliance_result)
