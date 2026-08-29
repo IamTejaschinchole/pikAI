@@ -156,11 +156,11 @@ export const ResultsDocument: React.FC<ResultsDocumentProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-8 sm:py-14 animate-fade-in text-left">
+    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 animate-fade-in text-left">
       {/* Inspection Ledger Sheet */}
-      <div className="ice-surface rounded-3xl overflow-hidden border-slate-200 shadow-xl bg-white">
-        {/* Document Header */}
-        <div className="p-6 sm:p-8 bg-gradient-to-b from-blue-50/50 to-white border-b border-slate-200">
+      <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-xl bg-white relative">
+        {/* Inspection Header */}
+        <div className="p-6 sm:p-8 bg-gradient-to-b from-blue-50/60 to-white border-b border-slate-200">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <IconShieldCheck size={16} className="text-blue-600" />
@@ -170,11 +170,11 @@ export const ResultsDocument: React.FC<ResultsDocumentProps> = ({
             </div>
 
             <span className="text-[11px] font-mono text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-200 shadow-2xs">
-              8 V1 LMPC Rules
+              8 V1 LMPC Rules Verified
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-normal text-slate-900 mb-1 font-editorial tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-normal text-slate-900 mb-1.5 font-editorial tracking-tight">
             {productName}
           </h1>
 
@@ -201,13 +201,12 @@ export const ResultsDocument: React.FC<ResultsDocumentProps> = ({
             <div className="mt-4 p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-slate-800 text-xs sm:text-sm leading-relaxed">
               <div className="flex items-center gap-2 mb-1.5 text-blue-900 font-semibold font-mono text-[11px] uppercase tracking-wider">
                 <IconFileText size={14} className="text-blue-600" />
-                <span>Executive Analysis</span>
+                <span>Executive Summary</span>
               </div>
               <p className="text-slate-700 font-normal">{result.explanation}</p>
             </div>
           )}
         </div>
-
 
         {/* 8 Mandatory Checks List */}
         <div className="divide-y divide-slate-100">
@@ -215,7 +214,7 @@ export const ResultsDocument: React.FC<ResultsDocumentProps> = ({
             const finding = result.findings.find((f) => f.rule_id === check.ruleId);
             const observedValue = check.getObservedText(extraction);
 
-            // Compute exact display status according to backend findings and severity
+            // Compute exact display status
             let statusKey: 'pass' | 'fail' | 'needs_review' | 'not_evaluated' = 'not_evaluated';
             let statusText = 'Not declared';
 

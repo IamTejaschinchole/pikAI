@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { IconChevronLeft, IconChevronRight, IconCrosshair, IconShieldCheck, IconFileText, IconSparkles } from './Icons';
+import { IconChevronLeft, IconChevronRight, IconCrosshair, IconShieldCheck, IconFileText, IconCheck } from './Icons';
 
 interface PosterCard {
   id: string;
@@ -7,9 +7,7 @@ interface PosterCard {
   number: string;
   title: string;
   description: string;
-  highlight: string;
-  icon: React.ReactNode;
-  sampleItems: { label: string; value: string; status?: 'pass' | 'info' }[];
+  visualType: 'scan' | 'checklist' | 'evidence' | 'rights';
 }
 
 const POSTER_CARDS: PosterCard[] = [
@@ -18,57 +16,44 @@ const POSTER_CARDS: PosterCard[] = [
     tag: 'LABEL',
     number: '01',
     title: 'SCAN ANY LABEL',
-    description: 'Upload high-resolution package photos. PikAI reads the declarations verbatim.',
-    highlight: 'Multimodal Vision Extraction',
-    icon: <IconCrosshair size={18} className="text-blue-600" />,
-    sampleItems: [
-      { label: 'Commodity', value: 'Chocolate Biscuits', status: 'info' },
-      { label: 'Net Quantity', value: '100 g', status: 'pass' },
-      { label: 'Retail Price', value: '₹100.00 (Incl. Taxes)', status: 'pass' },
-    ],
+    description: 'Upload a package image. PikAI reads the declarations.',
+    visualType: 'scan',
   },
   {
     id: 'card-2',
     tag: 'INSPECTION',
     number: '02',
     title: 'CHECK WHAT’S REQUIRED',
-    description: 'Runs deterministic compliance rules for all 8 mandatory Legal Metrology declarations.',
-    highlight: '8 Locked LMPC Checks',
-    icon: <IconShieldCheck size={18} className="text-emerald-600" />,
-    sampleItems: [
-      { label: 'LMPC-001 (MRP)', value: 'Rule 6(1)(e)', status: 'pass' },
-      { label: 'LMPC-002 (Net Qty)', value: 'Rule 6(1)(c)', status: 'pass' },
-      { label: 'LMPC-005 (Care)', value: 'Rule 6(2)', status: 'pass' },
-    ],
+    description: 'We verify 8 key Legal Metrology declarations for compliance.',
+    visualType: 'checklist',
   },
   {
     id: 'card-3',
     tag: 'EVIDENCE',
     number: '03',
     title: 'SEE WHY IT PASSED',
-    description: 'Inspect exact transcribed label evidence linked back to source photos.',
-    highlight: 'Verifiable Proof Ledger',
-    icon: <IconFileText size={18} className="text-blue-500" />,
-    sampleItems: [
-      { label: 'Fact Ref', value: 'ev-mrp-001', status: 'info' },
-      { label: 'Source Photo', value: 'chocolate.jpg', status: 'info' },
-      { label: 'Citation', value: 'LMPC-R6-1-e', status: 'pass' },
-    ],
+    description: 'Every finding is backed by extracted text and evidence.',
+    visualType: 'evidence',
   },
   {
     id: 'card-4',
-    tag: 'UNDERSTAND',
+    tag: 'EMPOWER',
     number: '04',
-    title: 'KNOW WHAT’S ON THE LABEL',
-    description: 'Get a clear, deterministic inspection certificate with zero ambiguous hallucinations.',
-    highlight: 'Zero-Guesswork Clarity',
-    icon: <IconSparkles size={18} className="text-indigo-600" />,
-    sampleItems: [
-      { label: 'Overall Status', value: 'PASS', status: 'pass' },
-      { label: 'Confidence', value: 'Deterministic', status: 'info' },
-      { label: 'Decision', value: 'Compliant with Rule 6', status: 'pass' },
-    ],
+    title: 'KNOW YOUR RIGHTS',
+    description: 'Be an informed consumer. Because clarity is your right.',
+    visualType: 'rights',
   },
+];
+
+const CHECKLIST_ITEMS = [
+  'MRP / Retail Sale Price',
+  'Net Quantity',
+  'Generic Name',
+  'Manufacturer Details',
+  'Consumer Care Info',
+  'Country of Origin (if any)',
+  'Date Declaration (if any)',
+  'Unit Sale Price',
 ];
 
 export const PosterCarousel: React.FC = () => {
@@ -83,152 +68,228 @@ export const PosterCarousel: React.FC = () => {
   };
 
   return (
-    <div className="w-full py-8 sm:py-12">
-      {/* Section Header */}
-      <div className="max-w-5xl mx-auto px-4 mb-6 sm:mb-8 flex items-center justify-between">
-        <div className="text-left">
-          <span className="text-[11px] font-mono tracking-widest uppercase text-blue-600 font-semibold block mb-1">
-            INSPECTION POSTERS · 01 — 04
-          </span>
-          <h2 className="text-xl sm:text-2xl font-normal text-slate-900 font-editorial">
-            How PikAI reveals the label
-          </h2>
-        </div>
-
-        {/* Carousel Controls */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handlePrev}
-            className="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 flex items-center justify-center transition-colors cursor-pointer shadow-2xs active:scale-95"
-            aria-label="Previous poster"
-          >
-            <IconChevronLeft size={16} />
-          </button>
-          <button
-            onClick={handleNext}
-            className="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 flex items-center justify-center transition-colors cursor-pointer shadow-2xs active:scale-95"
-            aria-label="Next poster"
-          >
-            <IconChevronRight size={16} />
-          </button>
+    <section className="w-full py-10 sm:py-16 relative">
+      {/* Decorative Stamp Emblem on Right Top (From Reference Image) */}
+      <div className="hidden lg:block absolute top-6 right-12 pointer-events-none opacity-85">
+        <div className="relative w-28 h-28 flex items-center justify-center">
+          <svg className="w-full h-full animate-spin-slow" viewBox="0 0 100 100">
+            <path
+              id="circlePath"
+              d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
+              fill="none"
+            />
+            <text className="text-[7.5px] font-mono uppercase tracking-[0.24em] fill-blue-600 font-semibold">
+              <textPath href="#circlePath" startOffset="0%">
+                TRUST THE EVIDENCE • VERIFY WITH PIKAI •
+              </textPath>
+            </text>
+          </svg>
+          <div className="absolute inset-0 m-auto w-10 h-10 rounded-full border border-blue-200/80 flex items-center justify-center bg-blue-50/50">
+            <IconShieldCheck size={18} className="text-blue-600" />
+          </div>
         </div>
       </div>
 
-      {/* Cards Display Grid / Slider */}
-      <div className="max-w-6xl mx-auto px-4">
-        {/* Desktop Multi-Card View */}
-        <div className="hidden md:grid md:grid-cols-4 gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        {/* Carousel Header Controls */}
+        <div className="flex items-center justify-between mb-8 text-left">
+          <div>
+            <span className="text-[11px] font-mono tracking-widest uppercase text-blue-600 font-semibold block mb-1">
+              [ INSPECTION / 01 — 04 ]
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-normal text-slate-900 font-editorial">
+              How PikAI inspects the label
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handlePrev}
+              className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
+              aria-label="Previous card"
+            >
+              <IconChevronLeft size={16} />
+            </button>
+            <button
+              onClick={handleNext}
+              className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
+              aria-label="Next card"
+            >
+              <IconChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Editorial Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {POSTER_CARDS.map((card, idx) => {
             const isSelected = activeIndex === idx;
             return (
               <div
                 key={card.id}
                 onClick={() => setActiveIndex(idx)}
-                className={`relative rounded-2xl p-5 text-left transition-all duration-300 cursor-pointer ice-surface ${
+                className={`relative rounded-3xl p-5 sm:p-6 text-left transition-all duration-300 cursor-pointer flex flex-col justify-between border ${
                   isSelected
-                    ? 'border-blue-500/40 ring-2 ring-blue-500/10 shadow-lg -translate-y-1 bg-white'
-                    : 'border-slate-200/80 hover:border-slate-300 opacity-80 hover:opacity-100 bg-white/70'
+                    ? 'border-blue-500/50 bg-white shadow-xl ring-2 ring-blue-500/10 -translate-y-1.5'
+                    : 'border-slate-200/90 bg-white/70 hover:bg-white hover:border-slate-300 shadow-2xs'
                 }`}
               >
-                {/* Inspection Corner Ticks */}
-                <div className="absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-slate-400/40 pointer-events-none" />
-                <div className="absolute top-2.5 right-2.5 w-2.5 h-2.5 border-t border-r border-slate-400/40 pointer-events-none" />
-                <div className="absolute bottom-2.5 left-2.5 w-2.5 h-2.5 border-b border-l border-slate-400/40 pointer-events-none" />
-                <div className="absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-slate-400/40 pointer-events-none" />
+                {/* Header: Tag / Number */}
+                <div className="mb-4">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-2 border-b border-slate-100 pb-2">
+                    <span className="font-bold text-blue-600 tracking-wider uppercase">
+                      {card.tag} / {card.number}
+                    </span>
+                    <span className="text-[10px] text-slate-400">LMPC-V1</span>
+                  </div>
 
-                {/* Card Tag & Number */}
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 mb-3 border-b border-slate-100 pb-2">
-                  <span className="font-semibold text-blue-600">{card.tag}</span>
-                  <span>/{card.number}</span>
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 font-sans tracking-tight leading-snug mb-1">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 leading-relaxed min-h-[36px]">
+                    {card.description}
+                  </p>
                 </div>
 
-                <div className="w-8 h-8 rounded-lg bg-blue-50/80 border border-blue-100 flex items-center justify-center mb-3">
-                  {card.icon}
-                </div>
+                {/* Visual Packaging Card Mockup (Exact Swiss/Editorial Style from Reference) */}
+                <div className="relative w-full aspect-4/5 rounded-2xl overflow-hidden bg-gradient-to-b from-blue-600 via-blue-700 to-indigo-900 p-4 text-white flex flex-col justify-between shadow-md border border-blue-400/40">
+                  {/* Subtle Corner Brackets on the Visual Container */}
+                  <div className="absolute top-2.5 left-2.5 w-2 h-2 border-t border-l border-white/50 pointer-events-none" />
+                  <div className="absolute top-2.5 right-2.5 w-2 h-2 border-t border-r border-white/50 pointer-events-none" />
+                  <div className="absolute bottom-2.5 left-2.5 w-2 h-2 border-b border-l border-white/50 pointer-events-none" />
+                  <div className="absolute bottom-2.5 right-2.5 w-2 h-2 border-b border-r border-white/50 pointer-events-none" />
 
-                <h3 className="text-sm font-semibold text-slate-900 font-sans tracking-tight mb-1.5">
-                  {card.title}
-                </h3>
+                  {/* Card Visual Type 1: Scan Any Label */}
+                  {card.visualType === 'scan' && (
+                    <>
+                      <div className="flex justify-between items-center text-[10px] font-mono text-blue-200">
+                        <span>SCAN STAGE</span>
+                        <span>100% QUALITY</span>
+                      </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed mb-4 min-h-[48px]">
-                  {card.description}
-                </p>
+                      {/* Package nutrition table simulation */}
+                      <div className="my-auto p-2.5 rounded-lg bg-white/10 backdrop-blur-xs border border-white/20 text-[8.5px] font-mono space-y-1">
+                        <div className="border-b border-white/20 pb-1 font-bold">Nutrition Facts</div>
+                        <div className="flex justify-between"><span>Energy</span><span>480 kcal</span></div>
+                        <div className="flex justify-between"><span>Protein</span><span>7.2 g</span></div>
+                        <div className="flex justify-between"><span>Carbohydrate</span><span>64.0 g</span></div>
+                        <div className="pt-1 flex justify-center">
+                          {/* Barcode visual */}
+                          <div className="h-6 w-3/4 flex items-end justify-between px-1 bg-white/90 text-slate-900 rounded">
+                            <span className="text-[7px] font-mono">8 901234 567890</span>
+                          </div>
+                        </div>
+                      </div>
 
-                {/* Sample Fact Pill Box */}
-                <div className="space-y-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] font-mono">
-                  {card.sampleItems.map((item, i) => (
-                    <div key={i} className="flex items-center justify-between">
-                      <span className="text-slate-500 text-[10px]">{item.label}</span>
-                      <span className="text-slate-800 font-medium text-[10px] truncate max-w-[100px]">
-                        {item.value}
-                      </span>
-                    </div>
-                  ))}
+                      <div className="flex items-center justify-between text-[9px] font-mono text-blue-200">
+                        <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                          <IconCrosshair size={12} className="text-white" />
+                        </div>
+                        <span>OPTICAL VISION</span>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Card Visual Type 2: Check What's Required */}
+                  {card.visualType === 'checklist' && (
+                    <>
+                      <div className="flex justify-between items-center text-[10px] font-mono text-blue-200">
+                        <span>8 MANDATORY CHECKS</span>
+                        <IconShieldCheck size={13} className="text-cyan-300" />
+                      </div>
+
+                      <div className="my-auto p-2.5 rounded-lg bg-white/95 text-slate-900 shadow-sm space-y-1">
+                        {CHECKLIST_ITEMS.map((item, i) => (
+                          <div key={i} className="flex items-center justify-between text-[8px] font-mono">
+                            <div className="flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                              <span className="font-medium text-slate-800 truncate max-w-[130px]">{item}</span>
+                            </div>
+                            <IconCheck size={10} className="text-emerald-600 shrink-0" />
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="text-[9px] font-mono text-blue-200 text-right">
+                        <span>Rule 6 PCR 2011</span>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Card Visual Type 3: Evidence */}
+                  {card.visualType === 'evidence' && (
+                    <>
+                      <div className="flex justify-between items-center text-[10px] font-mono text-blue-200">
+                        <span>EVIDENCE LEDGER</span>
+                        <IconFileText size={13} className="text-blue-200" />
+                      </div>
+
+                      <div className="my-auto p-3 rounded-lg bg-white/95 text-slate-800 space-y-1.5 text-[8.5px] font-mono shadow-sm">
+                        <div className="text-[7.5px] font-bold text-slate-400 uppercase">Marketed By:</div>
+                        <div className="text-slate-900 font-semibold leading-tight">
+                          Green Life Foods Pvt. Ltd.<br />
+                          123, Sector 4, Pune - 411045, Maharashtra, India
+                        </div>
+                        <div className="pt-1 text-[7.5px] text-slate-500">
+                          FSSAI Lic. No. 10012022000123
+                        </div>
+                        <div className="pt-1 text-[7.5px] font-bold text-blue-700">
+                          Customer Care: 1800 123 4567
+                        </div>
+                      </div>
+
+                      <div className="text-[9px] font-mono text-blue-200 flex justify-between">
+                        <span>PROOF VERIFIED</span>
+                        <span>[ REF: EV-001 ]</span>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Card Visual Type 4: Empower / Rights */}
+                  {card.visualType === 'rights' && (
+                    <>
+                      <div className="flex justify-between items-center text-[10px] font-mono text-blue-200">
+                        <span>CONSUMER RIGHTS</span>
+                        <span className="text-[10px]">⚖️</span>
+                      </div>
+
+                      <div className="my-auto p-4 rounded-xl bg-white/10 backdrop-blur-xs border-2 border-white/40 flex flex-col items-center justify-center text-center">
+                        <div className="text-sm font-extrabold tracking-wider uppercase text-white font-sans">
+                          CONSUMER
+                        </div>
+                        <div className="text-sm font-extrabold tracking-wider uppercase text-cyan-300 font-sans">
+                          RIGHTS
+                        </div>
+                        <div className="text-xs font-semibold tracking-wider uppercase text-blue-100 font-sans mt-0.5">
+                          PROTECTED
+                        </div>
+                      </div>
+
+                      <div className="text-[9px] font-mono text-blue-200 text-center">
+                        <span>TRANSPARENT · VERIFIABLE</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
 
-        {/* Mobile Swipeable / Single Card View */}
-        <div className="md:hidden">
-          <div className="relative rounded-2xl p-6 text-left ice-surface border-blue-500/30 shadow-md bg-white">
-            {/* Inspection Corner Ticks */}
-            <div className="absolute top-3 left-3 w-3 h-3 border-t border-l border-slate-400 pointer-events-none" />
-            <div className="absolute top-3 right-3 w-3 h-3 border-t border-r border-slate-400 pointer-events-none" />
-            <div className="absolute bottom-3 left-3 w-3 h-3 border-b border-l border-slate-400 pointer-events-none" />
-            <div className="absolute bottom-3 right-3 w-3 h-3 border-b border-r border-slate-400 pointer-events-none" />
-
-            {/* Current Active Card */}
-            {(() => {
-              const card = POSTER_CARDS[activeIndex];
-              return (
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-500 mb-4 border-b border-slate-100 pb-2">
-                    <span className="font-semibold text-blue-600 tracking-wider">{card.tag}</span>
-                    <span>/{card.number}</span>
-                  </div>
-
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-4">
-                    {card.icon}
-                  </div>
-
-                  <h3 className="text-lg font-semibold text-slate-900 font-sans tracking-tight mb-2">
-                    {card.title}
-                  </h3>
-
-                  <p className="text-xs text-slate-600 leading-relaxed mb-5">
-                    {card.description}
-                  </p>
-
-                  <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs font-mono">
-                    {card.sampleItems.map((item, i) => (
-                      <div key={i} className="flex items-center justify-between">
-                        <span className="text-slate-500">{item.label}</span>
-                        <span className="text-slate-800 font-medium">{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-
-          {/* Dot Indicators */}
-          <div className="flex items-center justify-center gap-2 mt-4">
-            {POSTER_CARDS.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setActiveIndex(idx)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  activeIndex === idx ? 'w-6 bg-blue-600' : 'w-1.5 bg-slate-300'
-                }`}
-                aria-label={`Go to slide ${idx + 1}`}
-              />
-            ))}
-          </div>
+        {/* Carousel Dot Indicators */}
+        <div className="flex items-center justify-center gap-2 mt-6">
+          {POSTER_CARDS.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setActiveIndex(idx)}
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                activeIndex === idx ? 'w-8 bg-blue-600' : 'w-2 bg-slate-300 hover:bg-slate-400'
+              }`}
+              aria-label={`Go to card ${idx + 1}`}
+            />
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };

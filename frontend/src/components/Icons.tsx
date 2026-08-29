@@ -9,23 +9,75 @@ export const PikaiLogo: React.FC<IconProps> = ({ size = 28, className = '', ...p
   <svg
     width={size}
     height={size}
-    viewBox="0 0 32 32"
+    viewBox="0 0 48 48"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
     {...props}
   >
-    {/* Geometric Optical Badge Background */}
-    <rect width="32" height="32" rx="8" fill="#0f172a" />
-    {/* Concentric Inspection Reticle and Aperture */}
-    <circle cx="16" cy="16" r="8.5" stroke="#3b82f6" strokeWidth="1.5" strokeDasharray="3 2" />
-    <circle cx="16" cy="16" r="4.5" fill="#2563eb" />
-    <circle cx="16" cy="16" r="2" fill="#ffffff" />
-    {/* Corner Precision Ticks */}
-    <path d="M7 11V7H11" stroke="#60a5fa" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M25 11V7H21" stroke="#60a5fa" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M7 21V25H11" stroke="#60a5fa" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M25 21V25H21" stroke="#60a5fa" strokeWidth="1.5" strokeLinecap="round" />
+    <defs>
+      <linearGradient id="pikaiHexGrad" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#38bdf8" />
+        <stop offset="50%" stopColor="#2563eb" />
+        <stop offset="100%" stopColor="#1d4ed8" />
+      </linearGradient>
+      <linearGradient id="pikaiCheckGrad" x1="12" y1="20" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="100%" stopColor="#e0f2fe" />
+      </linearGradient>
+    </defs>
+
+    {/* Hexagon Outer Shape */}
+    <path
+      d="M24 3.5 L41.5 13.5 L41.5 34.5 L24 44.5 L6.5 34.5 L6.5 13.5 Z"
+      fill="url(#pikaiHexGrad)"
+      stroke="#60a5fa"
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+
+    {/* Circuit Traces & Nodes */}
+    <g stroke="#7dd3fc" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.85">
+      <path d="M11 17 H16 L19 20" />
+      <circle cx="11" cy="17" r="1.5" fill="#bae6fd" stroke="none" />
+      
+      <path d="M12 24 H15 L17 26" />
+      <circle cx="12" cy="24" r="1.5" fill="#bae6fd" stroke="none" />
+      
+      <path d="M14 33 H18 L21 30" />
+      <circle cx="14" cy="33" r="1.5" fill="#bae6fd" stroke="none" />
+
+      <path d="M37 31 H32 L29 34" />
+      <circle cx="37" cy="31" r="1.5" fill="#bae6fd" stroke="none" />
+
+      <path d="M36 17 H32 L29 20" />
+      <circle cx="36" cy="17" r="1.5" fill="#bae6fd" stroke="none" />
+    </g>
+
+    {/* Inner Checkmark */}
+    <path
+      d="M14 24 L21 31 L35 15"
+      stroke="#0284c7"
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity="0.3"
+    />
+    <path
+      d="M14 24 L21 31 L35 15"
+      stroke="url(#pikaiCheckGrad)"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M18 24 L21 27 L31 15"
+      stroke="#bae6fd"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity="0.9"
+    />
   </svg>
 );
 

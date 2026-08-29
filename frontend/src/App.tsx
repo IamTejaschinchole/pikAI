@@ -4,6 +4,7 @@ import { scanProductLabel, ScanApiError } from './api/scan';
 import { Header } from './components/Header';
 import { Uploader } from './components/Uploader';
 import { PosterCarousel } from './components/PosterCarousel';
+import { PackageShowcase } from './components/PackageShowcase';
 import { HowItWorks } from './components/HowItWorks';
 import { TrustDetails } from './components/TrustDetails';
 import { AnalysisState } from './components/AnalysisState';
@@ -63,20 +64,20 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#f8fafc] text-slate-900 selection:bg-blue-100 selection:text-blue-900">
-      {/* Ice-Blue Atmospheric Ambient Gradient Fields */}
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#f4f8fc] text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+      {/* Subtle Icy Blue Atmospheric Gradient Light Fields */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
         {/* Soft Blue Light Field */}
-        <div className="absolute -top-36 -left-36 w-[600px] h-[600px] sm:w-[800px] sm:h-[800px] rounded-full bg-blue-200/30 blur-[130px] animate-mesh-1" />
+        <div className="absolute -top-36 -left-36 w-[600px] h-[600px] sm:w-[800px] sm:h-[800px] rounded-full bg-blue-200/25 blur-[140px] animate-mesh-1" />
 
         {/* Soft Ice-Cyan Light Field */}
-        <div className="absolute top-1/3 -right-40 w-[600px] h-[600px] sm:w-[850px] sm:h-[850px] rounded-full bg-sky-200/25 blur-[150px] animate-mesh-2" />
+        <div className="absolute top-1/3 -right-40 w-[600px] h-[600px] sm:w-[850px] sm:h-[850px] rounded-full bg-sky-200/20 blur-[150px] animate-mesh-2" />
 
         {/* Subtle Indigo Light Field */}
-        <div className="absolute -bottom-40 left-1/3 w-[550px] h-[550px] sm:w-[750px] sm:h-[750px] rounded-full bg-indigo-100/30 blur-[140px] animate-mesh-3" />
+        <div className="absolute -bottom-40 left-1/3 w-[550px] h-[550px] sm:w-[750px] sm:h-[750px] rounded-full bg-indigo-100/25 blur-[140px] animate-mesh-3" />
       </div>
 
-      {/* Main App Container */}
+      {/* Main App Structure */}
       <div className="relative z-10 flex flex-col min-h-screen">
         <Header onReset={handleReset} showReset={state !== 'IDLE'} />
 
@@ -94,8 +95,9 @@ function App() {
             <>
               <Uploader onAnalyze={handleAnalyze} isLoading={false} />
               <PosterCarousel />
-              <HowItWorks />
               <TrustDetails />
+              <PackageShowcase />
+              <HowItWorks />
             </>
           )}
 
@@ -114,10 +116,10 @@ function App() {
 
         {/* Editorial Footer */}
         <footer className="w-full border-t border-slate-200/80 py-8 px-4 mt-auto bg-white/70 backdrop-blur-md">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div className="space-y-1">
               <p className="text-xs font-mono font-medium text-slate-700">
-                PikAI · Deterministic Packaged Commodity Compliance Engine
+                pikAI · Deterministic Packaged Commodity Compliance Verification
               </p>
               <p className="text-[11px] font-mono text-slate-500">
                 Legal Metrology (Packaged Commodities) Rules, 2011 · 8 Rule 6 Mandatory Declarations

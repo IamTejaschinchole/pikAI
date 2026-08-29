@@ -7,10 +7,10 @@ interface AnalysisStateProps {
 }
 
 const SCAN_MESSAGES = [
-  'Reading package declarations...',
-  'Transcribing printed label facts verbatim...',
-  'Checking 8 mandatory Legal Metrology requirements...',
-  'Building verified evidence references...',
+  'Reading package declarations verbatim...',
+  'Extracting printed label text with multimodal vision...',
+  'Evaluating 8 mandatory Legal Metrology rules deterministically...',
+  'Compiling photographic evidence ledger...',
 ];
 
 export const AnalysisState: React.FC<AnalysisStateProps> = ({ imageFiles, onCancel }) => {
@@ -34,16 +34,16 @@ export const AnalysisState: React.FC<AnalysisStateProps> = ({ imageFiles, onCanc
 
   return (
     <div className="w-full max-w-lg mx-auto px-4 py-12 text-center animate-fade-in">
-      {/* Status Pill */}
+      {/* Header & Status Pill */}
       <div className="mb-8 space-y-2">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200/80 shadow-2xs mb-1">
-          <IconCrosshair size={13} className="text-blue-600 animate-spin" style={{ animationDuration: '4s' }} />
+          <IconCrosshair size={13} className="text-blue-600 animate-spin" style={{ animationDuration: '3.5s' }} />
           <span className="text-[11px] font-mono tracking-widest uppercase text-blue-700 font-bold">
-            ANALYZING LABEL
+            OPTICAL INSPECTION IN PROGRESS
           </span>
         </div>
 
-        <h2 className="text-3xl sm:text-4xl font-normal text-slate-900 font-editorial">
+        <h2 className="text-2xl sm:text-3xl font-normal text-slate-900 font-editorial min-h-[44px]">
           {SCAN_MESSAGES[messageIndex]}
         </h2>
 
@@ -53,7 +53,7 @@ export const AnalysisState: React.FC<AnalysisStateProps> = ({ imageFiles, onCanc
       </div>
 
       {/* Optical Inspection Chamber */}
-      <div className="relative mx-auto w-full max-w-xs sm:max-w-sm aspect-4/5 rounded-3xl overflow-hidden ice-surface border-blue-200/70 shadow-2xl p-2.5 bg-white/95">
+      <div className="relative mx-auto w-full max-w-xs sm:max-w-sm aspect-4/5 rounded-3xl overflow-hidden bg-white border border-blue-200/80 shadow-2xl p-2.5">
         <div className="relative w-full h-full rounded-2xl overflow-hidden bg-slate-950">
           {primaryImageUrl ? (
             <img
@@ -95,7 +95,7 @@ export const AnalysisState: React.FC<AnalysisStateProps> = ({ imageFiles, onCanc
       <div className="mt-8 flex flex-col items-center gap-3">
         <div className="flex items-center gap-2 text-xs font-mono text-slate-600">
           <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-          <span>Cross-checking 8 LMPC mandatory checks...</span>
+          <span>Cross-checking 8 LMPC mandatory rules...</span>
         </div>
 
         {onCancel && (
