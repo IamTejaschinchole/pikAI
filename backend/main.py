@@ -9,12 +9,12 @@ app = FastAPI(title="PikAI Backend API")
 # Configure CORS for the frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # Update with frontend URL in production
+    allow_origins=["*"],  # Update with frontend URL in production
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.include_router(health_router)
+app.include_router(health_router, prefix="/api")
 app.include_router(scan_router, prefix="/api")
-
