@@ -15,6 +15,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Support both with and without /api prefix for robust serverless/reverse-proxy routing
 app.include_router(health_router)
 app.include_router(health_router, prefix="/api")
+app.include_router(scan_router)
 app.include_router(scan_router, prefix="/api")
