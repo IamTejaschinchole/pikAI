@@ -34,6 +34,7 @@ class ComplianceResult(BaseModel):
     status: ComplianceStatus
     findings: list[ComplianceFinding] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
+    explanation: str | None = None
 
 
 class ScanResponse(BaseModel):
@@ -41,4 +42,5 @@ class ScanResponse(BaseModel):
 
     extraction: ProductLabelExtraction
     result: ComplianceResult
+
 

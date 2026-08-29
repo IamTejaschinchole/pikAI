@@ -147,18 +147,29 @@ class TestV1Rules(unittest.TestCase):
     def test_unit_sale_price_rule(self):
         rule = UnitSalePriceRule()
         ext_present = ProductLabelExtraction(unit_sale_price="Rs. 10/g")
-        ext_missing = ProductLabelExtraction(unit_sale_price=None)
+        ext_missing_multi = ProductLabelExtraction(unit_sale_price=None, net_quantity="500g")
+        ext_single_unit = ProductLabelExtraction(unit_sale_price=None, net_quantity="1 N")
+        ext_single_unit_kg = ProductLabelExtraction(unit_sale_price=None, net_quantity="1 kg")
+        ext_missing_no_qty = ProductLabelExtraction(unit_sale_price=None, net_quantity=None)
+        
+        ctx_retail = ProductContext(package_type=PackageType.RETAIL)
         
         # applicable + present -> PASS
-        ctx_retail = ProductContext(package_type=PackageType.RETAIL)
         self.assertEqual(rule.evaluate(ext_present, context=ctx_retail)[0].severity, FindingSeverity.INFO)
         
-        # applicable + missing -> FAIL
-        self.assertEqual(rule.evaluate(ext_missing, context=ctx_retail)[0].severity, FindingSeverity.ERROR)
+        # single unit net quantity (retail price equals unit sale price) -> PASS (INFO)
+        self.assertEqual(rule.evaluate(ext_single_unit, context=ctx_retail)[0].severity, FindingSeverity.INFO)
+        self.assertEqual(rule.evaluate(ext_single_unit_kg, context=ctx_retail)[0].severity, FindingSeverity.INFO)
+
+        # applicable + multi-unit + missing -> FAIL (ERROR)
+        self.assertEqual(rule.evaluate(ext_missing_multi, context=ctx_retail)[0].severity, FindingSeverity.ERROR)
         
-        # unknown + missing -> NEEDS_REVIEW
+        # applicable + net quantity unobserved -> NEEDS_REVIEW (WARNING)
+        self.assertEqual(rule.evaluate(ext_missing_no_qty, context=ctx_retail)[0].severity, FindingSeverity.WARNING)
+
+        # unknown package type + missing -> NEEDS_REVIEW
         ctx_unknown = ProductContext(package_type=PackageType.UNKNOWN)
-        self.assertEqual(rule.evaluate(ext_missing, context=ctx_unknown)[0].severity, FindingSeverity.WARNING)
+        self.assertEqual(rule.evaluate(ext_missing_multi, context=ctx_unknown)[0].severity, FindingSeverity.WARNING)
 
     def test_engine_integration(self):
         ext = ProductLabelExtraction(mrp="100", net_quantity="100g", product_name="Tea")

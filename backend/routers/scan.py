@@ -4,6 +4,7 @@ Handles file uploads, input validation, calls the Gemini adapter,
 and evaluates label compliance.
 """
 from backend.services.evidence import generate_evidence
+from backend.services.explanation import generate_explanation
 from fastapi import APIRouter, File, UploadFile, Form, status
 from fastapi.responses import JSONResponse
 
@@ -179,6 +180,9 @@ async def scan_product_label(
 
     # Attach generated evidence to the result
     compliance_result.evidence = generate_evidence(extraction)
+
+    # Attach generated explanation with graceful fallback
+    compliance_result.explanation = generate_explanation(extraction, compliance_result, context)
 
     # 6. Return response contract
     return ScanResponse(extraction=extraction, result=compliance_result)

@@ -14,6 +14,7 @@ Design constraints (strictly enforced):
 """
 
 import json
+import logging
 from typing import Any
 import google.genai as genai
 import google.genai.types as types
@@ -22,6 +23,8 @@ from pydantic import ValidationError as PydanticValidationError
 
 from backend.schemas.extraction import ProductLabelExtraction
 from backend.core.config import settings
+
+logger = logging.getLogger("backend.extraction.gemini")
 
 # ---------------------------------------------------------------------------
 # Controlled Errors
@@ -205,27 +208,43 @@ class GeminiExtractionAdapter:
                 config=self._config,
             )
         except APIError as e:
-            # Do not leak secrets, wrap APIError
+            err_msg = f"[Gemini API Error] Code: {getattr(e, 'code', 'N/A')}, Message: {getattr(e, 'message', str(e))}"
+            logger.error(err_msg, exc_info=True)
+            print(err_msg, flush=True)
             raise GeminiRequestError(f"Gemini API request failed: {str(e)}") from e
         except Exception as e:
+            err_msg = f"[Gemini Unexpected Request Failure] {type(e).__name__}: {str(e)}"
+            logger.error(err_msg, exc_info=True)
+            print(err_msg, flush=True)
             raise GeminiRequestError(f"Unexpected request failure: {str(e)}") from e
 
         if not response or not response.text:
+            err_msg = "[Gemini Response Error] Gemini returned an empty response or null text."
+            logger.error(err_msg)
+            print(err_msg, flush=True)
             raise MalformedResponseError("Gemini returned an empty response.")
 
         # Ensure valid JSON
         try:
             json.loads(response.text)
         except json.JSONDecodeError as e:
+            err_msg = f"[Gemini JSON Decode Error] {str(e)}\nRaw Response: {response.text}"
+            logger.error(err_msg)
+            print(err_msg, flush=True)
             raise MalformedResponseError(f"Response is not valid JSON: {str(e)}") from e
 
         # Validate with Pydantic schema
         try:
             extraction = ProductLabelExtraction.model_validate_json(response.text)
         except PydanticValidationError as e:
-            # Treat extra forbidden fields and type issues as schema validation errors
+            err_msg = f"[Gemini Schema Validation Error] {str(e)}\nRaw Response: {response.text}"
+            logger.error(err_msg)
+            print(err_msg, flush=True)
             raise SchemaValidationError(f"Schema validation failed: {str(e)}") from e
         except Exception as e:
+            err_msg = f"[Gemini Unsupported Structure Error] {str(e)}\nRaw Response: {response.text}"
+            logger.error(err_msg)
+            print(err_msg, flush=True)
             raise UnsupportedStructureError(f"Failed to parse extraction structure: {str(e)}") from e
 
         extraction.scanned_images = list(image_ids)

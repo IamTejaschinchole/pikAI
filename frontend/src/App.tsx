@@ -1,63 +1,139 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import type { ScanResponse, PackageType } from './types/api';
+import { scanProductLabel, ScanApiError } from './api/scan';
+import { Header } from './components/Header';
+import { Uploader } from './components/Uploader';
+import { PosterCarousel } from './components/PosterCarousel';
+import { HowItWorks } from './components/HowItWorks';
+import { TrustDetails } from './components/TrustDetails';
+import { AnalysisState } from './components/AnalysisState';
+import { ResultsDocument } from './components/ResultsDocument';
+import { ErrorBanner } from './components/ErrorBanner';
+
+type AppState = 'IDLE' | 'ANALYZING' | 'RESULTS';
 
 function App() {
-  const [healthMessage, setHealthMessage] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [state, setState] = useState<AppState>('IDLE');
+  const [activeFiles, setActiveFiles] = useState<File[]>([]);
+  const [activePackageType, setActivePackageType] = useState<PackageType>('retail');
+  const [activeIsImported, setActiveIsImported] = useState<boolean | null>(false);
+  const [scanResult, setScanResult] = useState<ScanResponse | null>(null);
+  const [error, setError] = useState<{ message: string; code?: string } | null>(null);
 
-  const checkHealth = async () => {
-    setLoading(true);
+  const handleAnalyze = async (
+    files: File[],
+    packageType: PackageType,
+    isImported: boolean | null
+  ) => {
+    setActiveFiles(files);
+    setActivePackageType(packageType);
+    setActiveIsImported(isImported);
+    setError(null);
+    setState('ANALYZING');
+
     try {
-      const response = await fetch('/api/health');
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
+      const response = await scanProductLabel(files, packageType, isImported);
+      setScanResult(response);
+      setState('RESULTS');
+    } catch (err: unknown) {
+      setState('IDLE');
+      if (err instanceof ScanApiError) {
+        setError({ message: err.message, code: err.code });
+      } else if (err instanceof Error) {
+        setError({ message: err.message, code: 'UNKNOWN_ERROR' });
+      } else {
+        setError({ message: 'An unexpected error occurred during scan.', code: 'UNEXPECTED_ERROR' });
       }
-      const data = await response.json();
-      setHealthMessage(data.message);
-    } catch (error) {
-      console.error("Error fetching health:", error);
-      setHealthMessage("Error connecting to backend");
-    } finally {
-      setLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setState('IDLE');
+    setScanResult(null);
+    setError(null);
+    setActiveFiles([]);
+  };
+
+  const handleRetry = () => {
+    if (activeFiles.length > 0) {
+      handleAnalyze(activeFiles, activePackageType, activeIsImported);
+    } else {
+      setError(null);
     }
   };
 
   return (
-    <>
-      <section id="center" className="flex flex-col items-center gap-6 mt-20">
-        <div className="flex gap-4">
-          <a href="https://vite.dev" target="_blank">
-            <img src={viteLogo} className="logo h-24 hover:drop-shadow-lg" alt="Vite logo" />
-          </a>
-          <a href="https://react.dev" target="_blank">
-            <img src={reactLogo} className="logo h-24 hover:drop-shadow-lg" alt="React logo" />
-          </a>
-        </div>
-        <h1 className="text-4xl font-bold">PikAI Project</h1>
-        <p className="text-lg text-gray-500">React + FastAPI Integration Test</p>
-        
-        <div className="card mt-8 p-6 bg-gray-800 rounded-xl shadow-lg border border-gray-700 w-full max-w-md text-center">
-          <button 
-            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition-colors cursor-pointer"
-            onClick={checkHealth}
-            disabled={loading}
-          >
-            {loading ? 'Checking...' : 'Ping Backend API'}
-          </button>
-          
-          {healthMessage && (
-            <div className="mt-6 p-4 rounded-lg bg-gray-900 border border-gray-700">
-              <p className="font-mono text-sm text-green-400">
-                Response: {healthMessage}
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#f8fafc] text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+      {/* Ice-Blue Atmospheric Ambient Gradient Fields */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        {/* Soft Blue Light Field */}
+        <div className="absolute -top-36 -left-36 w-[600px] h-[600px] sm:w-[800px] sm:h-[800px] rounded-full bg-blue-200/30 blur-[130px] animate-mesh-1" />
+
+        {/* Soft Ice-Cyan Light Field */}
+        <div className="absolute top-1/3 -right-40 w-[600px] h-[600px] sm:w-[850px] sm:h-[850px] rounded-full bg-sky-200/25 blur-[150px] animate-mesh-2" />
+
+        {/* Subtle Indigo Light Field */}
+        <div className="absolute -bottom-40 left-1/3 w-[550px] h-[550px] sm:w-[750px] sm:h-[750px] rounded-full bg-indigo-100/30 blur-[140px] animate-mesh-3" />
+      </div>
+
+      {/* Main App Container */}
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Header onReset={handleReset} showReset={state !== 'IDLE'} />
+
+        <main className="flex-1 flex flex-col justify-start">
+          {error && (
+            <ErrorBanner
+              message={error.message}
+              code={error.code}
+              onRetry={activeFiles.length > 0 ? handleRetry : undefined}
+              onDismiss={() => setError(null)}
+            />
+          )}
+
+          {state === 'IDLE' && (
+            <>
+              <Uploader onAnalyze={handleAnalyze} isLoading={false} />
+              <PosterCarousel />
+              <HowItWorks />
+              <TrustDetails />
+            </>
+          )}
+
+          {state === 'ANALYZING' && (
+            <AnalysisState imageFiles={activeFiles} onCancel={handleReset} />
+          )}
+
+          {state === 'RESULTS' && scanResult && (
+            <ResultsDocument
+              data={scanResult}
+              onScanAnother={handleReset}
+              scannedFiles={activeFiles}
+            />
+          )}
+        </main>
+
+        {/* Editorial Footer */}
+        <footer className="w-full border-t border-slate-200/80 py-8 px-4 mt-auto bg-white/70 backdrop-blur-md">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div className="space-y-1">
+              <p className="text-xs font-mono font-medium text-slate-700">
+                PikAI · Deterministic Packaged Commodity Compliance Engine
+              </p>
+              <p className="text-[11px] font-mono text-slate-500">
+                Legal Metrology (Packaged Commodities) Rules, 2011 · 8 Rule 6 Mandatory Declarations
               </p>
             </div>
-          )}
-        </div>
-      </section>
-    </>
-  )
+
+            <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500">
+              <span className="font-semibold text-blue-600">v1.0 Final</span>
+              <span>·</span>
+              <span>Deterministic Verification</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
