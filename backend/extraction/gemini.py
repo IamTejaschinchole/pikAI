@@ -15,6 +15,8 @@ Design constraints (strictly enforced):
 
 import json
 import logging
+import random
+import time
 from typing import Any
 import google.genai as genai
 import google.genai.types as types
@@ -71,6 +73,27 @@ class UnsupportedStructureError(ExtractionError):
     """Raised when the response has an unsupported structure."""
 
     pass
+
+
+def _is_transient_error(e: Exception) -> bool:
+    """Identify transient errors (HTTP 429, 503, connection/timeout) eligible for retry."""
+    if isinstance(e, APIError):
+        code = getattr(e, "code", None)
+        if code in (429, 503, 502, 504):
+            return True
+        err_str = str(e).lower()
+        if any(keyword in err_str for keyword in ("429", "503", "resource_exhausted", "unavailable", "quota", "rate limit")):
+            return True
+        return False
+
+    if isinstance(e, (ConnectionError, TimeoutError, OSError)):
+        return True
+
+    err_str = str(e).lower()
+    if any(keyword in err_str for keyword in ("timeout", "connection", "reset", "temporarily unavailable")):
+        return True
+
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -169,7 +192,7 @@ class GeminiExtractionAdapter:
         Raises:
             MissingAPIKeyError: If client is not initialized or key is missing.
             InvalidImageError: If images list is empty or malformed.
-            GeminiRequestError: If Gemini API call fails.
+            GeminiRequestError: If Gemini API call fails after retries.
             MalformedResponseError: If response text is empty or invalid JSON.
             SchemaValidationError: If response violates the Pydantic schema.
             UnsupportedStructureError: If validation fails due to type mismatch.
@@ -201,22 +224,41 @@ class GeminiExtractionAdapter:
             types.Part(text=_USER_PROMPT)
         ]
 
-        try:
-            response = self._client.models.generate_content(
-                model=self._model,
-                contents=contents,
-                config=self._config,
-            )
-        except APIError as e:
-            err_msg = f"[Gemini API Error] Code: {getattr(e, 'code', 'N/A')}, Message: {getattr(e, 'message', str(e))}"
-            logger.error(err_msg, exc_info=True)
-            print(err_msg, flush=True)
-            raise GeminiRequestError(f"Gemini API request failed: {str(e)}") from e
-        except Exception as e:
-            err_msg = f"[Gemini Unexpected Request Failure] {type(e).__name__}: {str(e)}"
-            logger.error(err_msg, exc_info=True)
-            print(err_msg, flush=True)
-            raise GeminiRequestError(f"Unexpected request failure: {str(e)}") from e
+        # Upstream request with a 2-attempt transient retry loop
+        max_attempts = 2
+        response = None
+        for attempt in range(max_attempts):
+            try:
+                response = self._client.models.generate_content(
+                    model=self._model,
+                    contents=contents,
+                    config=self._config,
+                )
+                break
+            except Exception as e:
+                is_last_attempt = (attempt == max_attempts - 1)
+                if not is_last_attempt and _is_transient_error(e):
+                    backoff = 1.0 + random.uniform(0.1, 0.4)
+                    logger.warning(
+                        "Transient Gemini failure (attempt %d/%d): %s. Retrying in %.2fs...",
+                        attempt + 1,
+                        max_attempts,
+                        type(e).__name__,
+                        backoff,
+                    )
+                    time.sleep(backoff)
+                    continue
+
+                if isinstance(e, APIError):
+                    err_msg = f"[Gemini API Error] Code: {getattr(e, 'code', 'N/A')}, Message: {getattr(e, 'message', str(e))}"
+                    logger.error(err_msg, exc_info=True)
+                    print(err_msg, flush=True)
+                    raise GeminiRequestError(f"Gemini API request failed: {str(e)}") from e
+                else:
+                    err_msg = f"[Gemini Unexpected Request Failure] {type(e).__name__}: {str(e)}"
+                    logger.error(err_msg, exc_info=True)
+                    print(err_msg, flush=True)
+                    raise GeminiRequestError(f"Unexpected request failure: {str(e)}") from e
 
         if not response or not response.text:
             err_msg = "[Gemini Response Error] Gemini returned an empty response or null text."

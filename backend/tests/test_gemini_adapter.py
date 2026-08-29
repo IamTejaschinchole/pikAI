@@ -220,11 +220,12 @@ class TestGeminiAdapterOffline(unittest.TestCase):
         self.assertEqual(context.is_imported, None)
 
     # ------------------------------------------------------------------
-    # 8. API Failure Tests
+    # 8. API Failure & Retry Tests
     # ------------------------------------------------------------------
 
-    def test_gemini_api_error_raises_controlled_error(self) -> None:
-        """Wraps google.genai.errors.APIError in GeminiRequestError."""
+    @patch("backend.extraction.gemini.time.sleep")
+    def test_gemini_api_error_raises_controlled_error(self, mock_sleep: MagicMock) -> None:
+        """Wraps google.genai.errors.APIError in GeminiRequestError after exhausting 2 attempts."""
         self.mock_client.models.generate_content.side_effect = APIError(
             code=429, response_json={"error": "Quota exceeded"}
         )
@@ -233,6 +234,37 @@ class TestGeminiAdapterOffline(unittest.TestCase):
                 images=[(b"\xff\xd8\xff", "image/jpeg")],
                 image_ids=["img.jpg"],
             )
+        self.assertEqual(self.mock_client.models.generate_content.call_count, 2)
+        mock_sleep.assert_called_once()
+
+    @patch("backend.extraction.gemini.time.sleep")
+    def test_transient_error_succeeds_on_second_attempt(self, mock_sleep: MagicMock) -> None:
+        """Transient 429 retries once and successfully returns extraction on second attempt."""
+        self.mock_client.models.generate_content.side_effect = [
+            APIError(code=429, response_json={"error": "Rate limit"}),
+            _make_response(self.sample_json),
+        ]
+        result = self.adapter.extract(
+            images=[(b"\xff\xd8\xff", "image/jpeg")],
+            image_ids=["img.jpg"],
+        )
+        self.assertIsInstance(result, ProductLabelExtraction)
+        self.assertEqual(self.mock_client.models.generate_content.call_count, 2)
+        mock_sleep.assert_called_once()
+
+    @patch("backend.extraction.gemini.time.sleep")
+    def test_non_transient_error_does_not_retry(self, mock_sleep: MagicMock) -> None:
+        """Permanent error (e.g. 400 Bad Request) fails immediately on attempt 1 without retry."""
+        self.mock_client.models.generate_content.side_effect = APIError(
+            code=400, response_json={"error": "Invalid request parameter"}
+        )
+        with self.assertRaises(GeminiRequestError):
+            self.adapter.extract(
+                images=[(b"\xff\xd8\xff", "image/jpeg")],
+                image_ids=["img.jpg"],
+            )
+        self.assertEqual(self.mock_client.models.generate_content.call_count, 1)
+        mock_sleep.assert_not_called()
 
     # ------------------------------------------------------------------
     # 9. Input Validation Tests
